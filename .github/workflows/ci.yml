@@ -1,18 +1,13 @@
 name: CI
 
-on:
-  pull_request:
-  push:
-    branches:
-      - master
-
+on: push
 jobs:
   ci-step:
     strategy:
       fail-fast: false
       matrix:
         target: ['ci:build', 'ci:test', 'ci:lint', 'ci:e2e']
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     name: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +26,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   commitlint:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v4
@@ -42,4 +37,6 @@ jobs:
         uses: ./.github/actions/step-setup
 
       - name: Validate PR commits with commitlint
-        run: npx commitlint --from ${{ github.event.pull_request.head.sha }}~${{ github.event.pull_request.commits }} --to ${{ github.event.pull_request.head.sha }} --verbose
+        run: npx commitlint --from ${{ github.event.pull_request.head.sha }}~${{
+          github.event.pull_request.commits }} --to ${{ 
+          github.event.pull_request.head.sha }} --verbose
